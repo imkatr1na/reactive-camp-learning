@@ -134,4 +134,3 @@ Callback 发出 `TransferCallbackReceived`，链上读回 `callbackCount = 1`，
 为适配测试钱包余额，将部署时给 Monitor 和 Callback 的初始充值分别调整为 0.1 lREACT 和 0.005 Sepolia ETH。
 
 本次已验证一笔真实跨链回调。三次处理后自动退订的行为仍只有本地模拟测试覆盖。
-
