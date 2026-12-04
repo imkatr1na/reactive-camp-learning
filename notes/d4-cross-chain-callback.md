@@ -1,6 +1,6 @@
 # D4 跨链回调实测成功
 
-2026-12-04，完成 Sepolia → Lasna → Sepolia 的真实跨链回调。
+完成 Sepolia → Lasna → Sepolia 的真实跨链回调。
 
 ## 合约地址
 
