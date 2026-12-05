@@ -21,6 +21,8 @@ contract XfersMonitor is AbstractReactive {
     uint256 public lastTxHash;
     uint256 public lastReactBlockNumber;
     uint256 public totalVolume;
+    uint256 public maxTransferAmount;
+    uint256 public maxTotalVolume;
     mapping(bytes32 => bool) private requestedWalletTransfers;
 
     event Turnover(address indexed token, uint256 indexed volume);
@@ -60,8 +62,21 @@ contract XfersMonitor is AbstractReactive {
         if (active) setSubscriptions(true);
     }
 
+    /// @notice Zero disables the corresponding amount cap.
+    function setVolumeLimits(uint256 singleLimit, uint256 totalLimit) external {
+        require(msg.sender == OWNER, "Not owner");
+        require(totalLimit == 0 || totalLimit >= totalVolume, "Below used volume");
+        maxTransferAmount = singleLimit;
+        maxTotalVolume = totalLimit;
+        if (totalLimit != 0 && totalVolume == totalLimit && remaining != 0) {
+            remaining = 0;
+            setSubscriptions(false);
+        }
+    }
+
     function updateLimit(uint256 limit) external payable {
         require(msg.sender == OWNER, "Not owner");
+        require(limit == 0 || maxTotalVolume == 0 || totalVolume < maxTotalVolume, "Volume limit reached");
         bool wasActive = remaining != 0;
         remaining = limit;
 
@@ -79,6 +94,8 @@ contract XfersMonitor is AbstractReactive {
         if (log.opCode != 3 || log.data.length != 32) return;
 
         uint256 amount = abi.decode(log.data, (uint256));
+        if (maxTransferAmount != 0 && amount > maxTransferAmount) return;
+        if (maxTotalVolume != 0 && amount > maxTotalVolume - totalVolume) return;
         bytes memory payload;
         if (trackedWallet == address(0)) {
             payload = abi.encodeCall(XfersCallback.onTransfer, (address(0), TOKEN, amount, log.txHash));
@@ -91,6 +108,7 @@ contract XfersMonitor is AbstractReactive {
         lastReactBlockNumber = block.number;
         totalVolume += amount;
         remaining -= 1;
+        if (maxTotalVolume != 0 && totalVolume == maxTotalVolume) remaining = 0;
         emit Turnover(TOKEN, amount);
         emit CallbackRequested(DESTINATION_CHAIN_ID, CALLBACK_ADDR, amount, log.txHash);
 

@@ -234,6 +234,70 @@ contract ChainMonthTest is Test {
         assertEq(monitor.trackedWallet(), WALLET);
     }
 
+    function test_singleAmountCapAllowsBoundaryAndBlocksOversize() public {
+        monitor.setVolumeLimits(5 ether, 10 ether);
+        IReactive.LogRecord memory log = transferLog(COUNTERPARTY, WALLET, 0);
+        log.data = abi.encode(6 ether);
+        react(log);
+        assertEq(system.requestCount(), 0);
+        assertEq(monitor.remaining(), LIMIT);
+        assertEq(monitor.totalVolume(), 0);
+
+        react(transferLog(COUNTERPARTY, WALLET, 1));
+        assertTrue(deliverLastRequest(address(monitor)));
+        assertEq(callback.walletTransferCount(), 1);
+        assertEq(monitor.totalVolume(), 5 ether);
+    }
+
+    function test_totalCapBlocksOvershootPausesAndResumes() public {
+        monitor.setVolumeLimits(0, 8 ether);
+        react(transferLog(COUNTERPARTY, WALLET, 0));
+        assertTrue(deliverLastRequest(address(monitor)));
+
+        IReactive.LogRecord memory log = transferLog(WALLET, COUNTERPARTY, 1);
+        log.data = abi.encode(4 ether);
+        react(log);
+        assertEq(system.requestCount(), 1);
+        assertEq(monitor.totalVolume(), 5 ether);
+        assertEq(monitor.remaining(), LIMIT - 1);
+
+        log.data = abi.encode(3 ether);
+        react(log);
+        assertTrue(deliverLastRequest(address(monitor)));
+        assertEq(monitor.totalVolume(), 8 ether);
+        assertEq(monitor.remaining(), 0);
+        assertEq(system.unsubscribeCount(), 3);
+
+        react(transferLog(COUNTERPARTY, WALLET, 2));
+        assertEq(system.requestCount(), 2);
+        vm.expectRevert(bytes("Volume limit reached"));
+        monitor.updateLimit(1);
+
+        monitor.setVolumeLimits(0, 13 ether);
+        monitor.updateLimit(1);
+        react(transferLog(COUNTERPARTY, WALLET, 2));
+        assertTrue(deliverLastRequest(address(monitor)));
+        assertEq(callback.walletTransferCount(), 3);
+        assertEq(monitor.totalVolume(), 13 ether);
+        assertEq(monitor.remaining(), 0);
+    }
+
+    function test_onlyOwnerSetsCapsAndCannotSetBelowUsedVolume() public {
+        vm.prank(COUNTERPARTY);
+        vm.expectRevert(bytes("Not owner"));
+        monitor.setVolumeLimits(1 ether, 2 ether);
+
+        react(transferLog(COUNTERPARTY, WALLET, 0));
+        vm.expectRevert(bytes("Below used volume"));
+        monitor.setVolumeLimits(1 ether, 4 ether);
+        assertEq(monitor.maxTransferAmount(), 0);
+        assertEq(monitor.maxTotalVolume(), 0);
+
+        monitor.setVolumeLimits(5 ether, 5 ether);
+        assertEq(monitor.remaining(), 0);
+        assertEq(system.unsubscribeCount(), 3);
+    }
+
     function transferLog(address from, address to, uint256 logIndex)
         private
         view

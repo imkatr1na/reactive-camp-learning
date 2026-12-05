@@ -95,3 +95,24 @@ python3 script/chainmonth_report.py test/fixtures/chainmonth_month_end.json --ti
 - 真实账本验证为 2 笔转账，转入和转出各 1 CTT，净额为 0。
 - 单文件页面位于 web/chainmonth-standalone.html，下载后直接打开，导入 chainmonth-live-report.json。
 - 源链历史重组核对尚未实现。
+
+## 保护措施与测试
+
+- 防误触发。校验系统调用者、源链、代币、事件格式及指定钱包，忽略无关转账和自身转账。
+- 防重复。Monitor 与 Callback 分别按源链 ID、交易哈希及日志索引去重。重复事件不增加次数或金额。
+- 金额上限。owner 调用 setVolumeLimits(singleLimit, totalLimit)，配置单次和累计自动处理金额上限。金额采用代币最小单位，0 表示关闭对应上限。
+- 累计金额包含转入和转出，从合约启用至今累计。次数上限由 remaining 控制。
+- 超过金额上限的事件会被跳过。达到累计上限或次数上限时，将 remaining 置零并取消订阅。
+- 测试覆盖正常执行、错误地址与格式、重复事件、单次超额、累计超额、达到上限暂停及 owner 恢复。
+
+## 出问题怎么办
+
+余额、储备不足或欠费时，网络可能暂停处理事件或投递回调。先查询对应系统合约或回调代理的 debt、reserves，以及业务合约余额。通过对应系统合约或代理的 depositTo(业务合约地址) 补充资金并清偿欠费，再核对处理状态。
+
+次数用完后，owner 调用 updateLimit 设置新次数并恢复订阅。累计金额额度用完后，先通过 setVolumeLimits 提高累计上限，再调用 updateLimit 恢复。单次上限需要调整时也由 owner 修改。
+
+目标链交易失败时，检查 CallbackFailure 和执行轨迹，核对授权、Gas 上限及资金。本项目曾因回调 Gas 不足失败，调整为 3000000 后重新部署并完成真实验收。Monitor 已成功发出请求后，目标链执行失败不会回滚 Monitor 的次数、累计金额及去重标记。恢复监听后需要人工核对漏记事件，并制定受控补记方案。
+
+金额保护限制自动回调处理的范围。源钱包转账发生在监听之前，因此跳过的事件仍需人工核对，当前账本可能只覆盖额度内事件。月度预算提醒使用离线月报计算。
+
+本次新增金额保护的验证范围为 Foundry 本地测试。启用链上金额保护需部署更新版本并配置 setVolumeLimits。此前 README 中的测试网地址对应此前已验收版本。
