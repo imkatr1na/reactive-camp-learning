@@ -80,6 +80,49 @@ def monthly_totals(snapshot, timezone):
     ]
 
 
+def apply_budgets(rows, config, timezone):
+    if not isinstance(config, dict) or config.get("timezone") != timezone.key:
+        raise ValueError("budget timezone must match the report timezone")
+    budgets = config.get("budgets")
+    if not isinstance(budgets, list):
+        raise ValueError("expected a budgets list")
+
+    limits = {}
+    for index, budget in enumerate(budgets):
+        try:
+            if not isinstance(budget, dict):
+                raise ValueError("expected a budget object")
+            month = budget["month"]
+            if not isinstance(month, str) or not re.fullmatch(r"[0-9]{4}-(?:0[1-9]|1[0-2])", month) or month.startswith("0000"):
+                raise ValueError("month must use YYYY-MM")
+            key = (month, uint(budget["sourceChainId"]), address(budget["wallet"]), address(budget["token"]))
+            if key in limits:
+                raise ValueError("duplicate budget for the same month, chain, wallet and token")
+            limits[key] = uint(budget["limitRaw"])
+        except (KeyError, ValueError) as error:
+            raise ValueError(f"budget {index + 1}: {error}") from error
+
+    indexed = {(row["month"], row["sourceChainId"], row["wallet"], row["token"]): dict(row) for row in rows}
+    for (month, chain, wallet, token), limit in limits.items():
+        row = indexed.setdefault((month, chain, wallet, token), {
+            "month": month, "sourceChainId": chain, "wallet": wallet, "token": token,
+            "incomingRaw": "0", "outgoingRaw": "0", "netRaw": "0", "transferCount": 0,
+        })
+        spent = int(row["outgoingRaw"])
+        status = "within_budget"
+        if spent == limit:
+            status = "at_limit"
+        elif spent > limit:
+            status = "exceeded"
+        row.update({
+            "budgetRaw": str(limit),
+            "remainingBudgetRaw": str(max(0, limit - spent)),
+            "overBudgetRaw": str(max(0, spent - limit)),
+            "budgetStatus": status,
+        })
+    return [indexed[key] for key in sorted(indexed)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -87,12 +130,16 @@ def main():
         help="JSON with XfersCallback walletTransferAt records in transfers and Unix seconds in blockTimestamps keyed by chainId:blockNumber",
     )
     parser.add_argument("--timezone", default="UTC", help="IANA timezone for calendar months (default: UTC)")
+    parser.add_argument("--budgets", type=Path, help="JSON budgets in raw token units with a matching timezone")
     args = parser.parse_args()
 
     try:
         timezone = ZoneInfo(args.timezone)
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
         rows = monthly_totals(snapshot, timezone)
+        if args.budgets is not None:
+            config = json.loads(args.budgets.read_text(encoding="utf-8"))
+            rows = apply_budgets(rows, config, timezone)
     except (OSError, ValueError, KeyError, ZoneInfoNotFoundError) as error:
         parser.exit(2, f"chainmonth_report: {error}\n")
     print(json.dumps({"timezone": timezone.key, "rows": rows}, indent=2))
