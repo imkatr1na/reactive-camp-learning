@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainMonth · 月度账本</title>
+<style>
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#1c2925;background:#f3f6f4;font-synthesis:none;--green:#11644c;--muted:#65776e;--line:#dce5df}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #42b58f;outline-offset:3px}button{border:1px solid var(--line);border-radius:7px;background:white;padding:11px 18px;color:#263f34}button.primary{background:var(--green);color:white;border-color:var(--green)}button:hover{filter:brightness(.96)}.shell{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}aside{padding:36px 24px;background:#183c30;color:#e0eee7;display:flex;flex-direction:column;gap:54px}.brand{font-size:23px;font-weight:750;letter-spacing:-1px}.brand span{color:#82ceab}.nav{padding:13px 15px;border:1px solid #4e7564;border-radius:7px;font-size:15px}.aside-note{margin-top:auto;font-size:14px;line-height:1.8;color:#a5c5b5}main{padding:34px clamp(24px,5vw,80px) 60px;max-width:1580px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:27px;border-bottom:1px solid var(--line);gap:20px}.small-brand{display:none}.top-label{font-size:15px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.heading{display:flex;justify-content:space-between;align-items:flex-end;margin:45px 0 28px;gap:24px}h1{font-size:clamp(34px,4vw,54px);letter-spacing:-2px;font-weight:650;margin:8px 0 12px}.eyebrow{font-size:14px;letter-spacing:1px;color:var(--green)}.subtitle{font-size:16px;color:var(--muted);line-height:1.7;margin:0}.source{display:inline-block;font-size:14px;background:#e5eee8;border:1px solid #d2e1d7;padding:8px 12px;border-radius:5px;overflow-wrap:anywhere}.filters{display:flex;gap:24px;align-items:end;flex-wrap:wrap;padding:20px 0 27px}.field{display:flex;flex-direction:column;gap:9px;font-size:14px;color:#52675b}.field.wallet{flex:1;min-width:230px}.select-wrap{position:relative}.select-wrap:after{content:"⌄";position:absolute;right:13px;top:10px;pointer-events:none}select{width:100%;appearance:none;color:#263f34;background:white;border:1px solid #ccd9cf;border-radius:7px;padding:11px 36px 11px 14px;font-size:15px;min-width:170px}select:disabled{opacity:.6}.context{margin:0 0 19px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}.error{color:#923d2d;font-size:15px;line-height:1.7}.cards{display:grid;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}.card-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 27px;border-bottom:1px solid #edf1ee}.token{margin:0;font-size:20px;font-weight:600;overflow-wrap:anywhere}.token-address{font-family:Consolas,monospace;color:var(--muted);font-size:13px;margin:7px 0 0;overflow-wrap:anywhere}.count{color:var(--muted);white-space:nowrap;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:29px 27px;gap:24px}.metric p{font-size:14px;color:var(--muted);margin:0 0 11px}.amount{font-size:clamp(25px,3vw,39px);font-weight:550;letter-spacing:-1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}.positive{color:var(--green)}.budget{margin:0 27px 25px;padding:17px 20px;background:#edf6f0;border:1px solid #d9e8de;border-radius:7px;display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}.budget.exceeded{background:#fff2ec;border-color:#f0d9c9}.budget.at_limit{background:#fff8e5;border-color:#ebdfba}.budget strong{font-size:15px;color:#28523d}.budget.exceeded strong{color:#a54a2b}.budget.at_limit strong{color:#825f1c}.budget p{font-size:14px;margin:6px 0 0;color:#586e60}.budget-amount{font-size:24px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}.unconfigured{font-size:14px;color:var(--muted);padding:0 27px 23px;margin:0}.empty{padding:65px 25px;border:1px dashed #bdcec1;text-align:center;color:var(--muted);border-radius:10px}.footer{margin:25px 0 0;font-size:14px;color:var(--muted);line-height:1.8}#file{display:none}@media(max-width:860px){.shell{grid-template-columns:1fr}aside{display:none}.small-brand{display:block;color:var(--green);font-size:21px;font-weight:750}.top-label{display:none}.heading{align-items:flex-start;flex-direction:column;margin-top:32px}.metrics{gap:16px}.card-top,.metrics{padding:22px}.budget{margin:0 22px 22px}.source{max-width:100%}}@media(max-width:540px){main{padding:20px 18px 40px}.top{align-items:flex-start;flex-direction:column;gap:20px}.actions{width:100%}.actions button{flex:1}.filters{gap:16px}.field{width:100%}.metrics{grid-template-columns:1fr;gap:22px}.metric{display:flex;justify-content:space-between;gap:20px;align-items:baseline}.metric p{min-width:64px}.amount{font-size:30px;text-align:right}.card-top{align-items:flex-start}.token{font-size:18px}.token-address{font-size:12px}.budget{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell"><aside><div class="brand">Chain<span>Month</span></div><div class="nav" aria-current="page">月度账本</div><div class="aside-note">钱包收支与预算<br>按月份，逐种代币查看</div></aside>
+<main><div class="top"><span class="top-label">ChainMonth / 月度账本</span><span class="small-brand">ChainMonth</span><div class="actions"><button id="demo" type="button">查看示例</button><button class="primary" id="import" type="button">导入月报 JSON</button><input id="file" type="file" accept=".json,application/json" aria-label="选择月报 JSON 文件"></div></div>
+<div class="heading"><div><div class="eyebrow">WALLET ACCOUNTING</div><h1>每个月，心中有账。</h1><p class="subtitle">查看钱包的月度转入、转出，以及预算使用情况。</p></div><span class="source" id="source"></span></div>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="filters"><label class="field">月份<span class="select-wrap"><select id="month"></select></span></label><label class="field wallet">钱包与源链<span class="select-wrap"><select id="wallet"></select></span></label></div>
+<p class="context" id="context" aria-live="polite"></p><section class="cards" id="cards" aria-label="各代币月度汇总"></section>
+<p class="footer">金额以代币最小单位显示。预算根据当月已记录的转出金额计算。<br>导入的文件由当前浏览器读取。</p></main></div>
+<script src="report-data.js"></script>
+<script>
+"use strict";
+const demoReport = {"timezone": "Asia/Shanghai", "rows": [{"month": "2026-11", "sourceChainId": 11155111, "wallet": "0x0000000000000000000000000000000000001234", "token": "0x0000000000000000000000000000000000001000", "incomingRaw": "25", "outgoingRaw": "0", "netRaw": "25", "transferCount": 1}, {"month": "2026-12", "sourceChainId": 11155111, "wallet": "0x0000000000000000000000000000000000001234", "token": "0x0000000000000000000000000000000000001000", "incomingRaw": "0", "outgoingRaw": "9", "netRaw": "-9", "transferCount": 1, "budgetRaw": "8", "remainingBudgetRaw": "0", "overBudgetRaw": "1", "budgetStatus": "exceeded"}, {"month": "2026-12", "sourceChainId": 11155111, "wallet": "0x0000000000000000000000000000000000001234", "token": "0x0000000000000000000000000000000000002000", "incomingRaw": "4", "outgoingRaw": "0", "netRaw": "4", "transferCount": 1, "budgetRaw": "5", "remainingBudgetRaw": "5", "overBudgetRaw": "0", "budgetStatus": "within_budget"}]};
+const $ = (id) => document.getElementById(id);
+const { validate, formatRaw } = ChainMonthData;
+let report;
+let importVersion = 0;
+function shortAddress(address) { return address.slice(0, 6) + "…" + address.slice(-4); }
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function fillOptions(select, entries) {
+  select.replaceChildren(...entries.map(([value, text]) => new Option(text, value)));
+  select.disabled = entries.length === 0;
+}
+function load(value, label) {
+  const next = validate(value);
+  report = next;
+  $("source").textContent = label + " · " + report.timezone;
+  $("error").hidden = true;
+  fillOptions($("month"), [...new Set(report.rows.map((row) => row.month))].sort().reverse().map((month) => [month, month.replace("-", " 年 ") + " 月"]));
+  updateWallets();
+}
+function walletKey(row) { return row.sourceChainId + "/" + row.wallet; }
+function updateWallets() {
+  const previous = $("wallet").value;
+  const available = new Map();
+  for (const row of report.rows.filter((row) => row.month === $("month").value)) {
+    available.set(walletKey(row), shortAddress(row.wallet) + " · 源链 " + row.sourceChainId);
+  }
+  fillOptions($("wallet"), [...available]);
+  if (available.has(previous)) $("wallet").value = previous;
+  render();
+}
+function render() {
+  const rows = report.rows.filter((row) => row.month === $("month").value && walletKey(row) === $("wallet").value);
+  const cards = $("cards");
+  cards.replaceChildren();
+  if (!rows.length) {
+    cards.append(element("div", "empty", "这份月报还没有汇总记录。"));
+    $("context").textContent = "";
+    return;
+  }
+  $("context").textContent = rows[0].wallet + " · " + rows.length + " 种代币 · " + rows.reduce((count, row) => count + BigInt(row.transferCount), 0n) + " 笔转账";
+  for (const row of rows) {
+    const card = element("article", "card");
+    const top = element("div", "card-top");
+    const identity = element("div", "");
+    identity.append(element("h2", "token", "代币 " + shortAddress(row.token)), element("p", "token-address", row.token));
+    top.append(identity, element("span", "count", row.transferCount + " 笔转账"));
+    const metrics = element("div", "metrics");
+    for (const [label, field, positive] of [["转入", "incomingRaw", true], ["转出", "outgoingRaw", false], ["净额", "netRaw", BigInt(row.netRaw) > 0n]]) {
+      const metric = element("div", "metric");
+      metric.append(element("p", "", label), element("div", "amount" + (positive ? " positive" : ""), formatRaw(row[field])));
+      metrics.append(metric);
+    }
+    card.append(top, metrics);
+    if (Object.hasOwn(row, "budgetRaw")) {
+      const budget = element("div", "budget " + row.budgetStatus);
+      const detail = element("div", "");
+      const labels = { within_budget: "预算内", at_limit: "已达到预算", exceeded: "已超出预算" };
+      detail.append(element("strong", "", labels[row.budgetStatus]), element("p", "", "月度预算 " + formatRaw(row.budgetRaw)));
+      const amount = row.budgetStatus === "exceeded" ? "超额 " + formatRaw(row.overBudgetRaw) : "剩余 " + formatRaw(row.remainingBudgetRaw);
+      budget.append(detail, element("div", "budget-amount", amount));
+      card.append(budget);
+    } else card.append(element("p", "unconfigured", "本月未设置此代币预算"));
+    cards.append(card);
+  }
+}
+$("month").addEventListener("change", updateWallets);
+$("wallet").addEventListener("change", render);
+$("import").addEventListener("click", () => $("file").click());
+$("demo").addEventListener("click", () => { importVersion += 1; load(demoReport, "示例数据"); });
+$("file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const version = ++importVersion;
+  try {
+    const value = JSON.parse(await file.text());
+    if (version === importVersion) load(value, file.name);
+  } catch (error) {
+    if (version === importVersion) {
+      $("error").textContent = "导入失败。" + error.message;
+      $("error").hidden = false;
+    }
+  }
+  event.target.value = "";
+});
+load(demoReport, "示例数据");
+</script></body></html>

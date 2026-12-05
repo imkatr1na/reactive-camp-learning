@@ -1,0 +1,3 @@
+[submodule "chainmonth/lib/reactive-lib-omni"]
+	path = chainmonth/lib/reactive-lib-omni
+	url = https://github.com/Reactive-Network/reactive-lib-omni
