@@ -95,3 +95,39 @@ python3 script/chainmonth_report.py test/fixtures/chainmonth_month_end.json --ti
 - 真实账本验证为 2 笔转账，转入和转出各 1 CTT，净额为 0。
 - 单文件页面位于 web/chainmonth-standalone.html，下载后直接打开，导入 chainmonth-live-report.json。
 - 源链历史重组核对尚未实现。
+
+## 同一条成功链路的三笔交易
+
+本次展示第二钱包向记账钱包转入 **1 CTT**，经 Lasna Reactive 判断后，在 Sepolia 目标合约自动记录收入。
+
+1. [源链交易 — Sepolia ERC-20 Transfer](https://sepolia.etherscan.io/tx/0x02816142e8b4472649d57f146b736efdda08ad63ee8e2e6afdf7f5b9e7b3814b)
+2. [Reactive 交易 — Lasna 监听与判断](https://lasna.reactscan.net/tx/0x195ce729312f201f64d7e7a374e7a71e1baaf1ba2a8c14a53dcd5b7ebb7c8262)
+3. [目标链交易 — Sepolia 回调记账](https://sepolia.etherscan.io/tx/0x15eb929f404be50ac42716284c1aa994b852699673ddca977593b9f57ad0bc4e)
+
+## 文字时序图
+
+```text
+第二钱包（Sepolia）
+    │ 转入 1 CTT 至记账钱包
+    ▼
+CTT 合约（Sepolia）
+    │ 发出 Transfer(from, to, amount)
+    ▼
+XfersMonitor.react()（Lasna）
+    │ 校验源链与代币，匹配指定钱包
+    │ 从 indexed topics 识别转入方向
+    │ 请求携带交易详情的回调
+    ▼
+Callback Proxy（Sepolia）
+    │ 转发 onWalletTransfer(...)
+    ▼
+XfersCallback（Sepolia）
+    │ 校验代理和 Reactive 合约身份
+    │ 按源链 ID、交易哈希和日志索引去重
+    ▼
+保存逐笔记录，累计转入 1 CTT
+```
+
+## 验收结果
+
+已完成真实转入、转出各 **1 CTT**，账本共 **2 条记录**，净额为 **0**。链上数据已导出为月报，并成功导入页面展示。回调 Gas 上限修复为 300 万后，20 项合约测试全部通过。
