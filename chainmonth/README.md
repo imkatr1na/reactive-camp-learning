@@ -36,7 +36,7 @@ python3 script/chainmonth_export.py --callback "$CALLBACK_ADDR" --destination-ch
 
 导出器默认读取目标链的 finalized 区块，在同一个区块高度读取记录数量和全部记录，并在完成时复核目标区块哈希。源链区块时间按区块号查询。账本自身未保存源链区块哈希，源链历史重组的核对仍需进一步实现。源链 RPC 需要提供对应历史区块，目标链 RPC 需要支持 finalized 和该区块的合约读取。
 
-当前导出到月报的完整流程已通过本地模拟 RPC 验证。连接已部署合约的验证仍待进行。预算提醒的用法见下文。
+当前导出到月报的完整流程已通过本地模拟 RPC 验证。已完成从已部署合约导出数据并导入页面的验证。预算提醒的用法见下文。
 
 ```bash
 python3 -B -m unittest discover -s test -p 'test_chainmonth_*.py' -v
@@ -84,4 +84,14 @@ python3 script/chainmonth_report.py test/fixtures/chainmonth_month_end.json --ti
 
 已通过 20 项合约测试、13 项导出及月报相关测试和 4 项页面数据测试。页面月份切换、月报文件导入和预算提示已完成本地演示验收。
 
-真实链上读取和跨链回调的完整验证仍待进行。源链历史重组核对尚未实现。
+已完成真实测试网转入、转出和页面导入验收。源链历史重组核对尚未实现。
+
+## 测试网验收记录
+
+- Lasna Monitor 为 0xab0e90a320570765f3ef0a9247ba1df47c522f31
+- Sepolia Callback 为 0x24bdeff758d2e6eb6589743d168f0a0853d36d57
+- Sepolia CTT 为 0x38b3d4f7e9131b9c274ebd0e927d44226249f2b2
+- 回调 Gas 上限已修复为 3000000，修复后 20 项合约测试通过。
+- 真实账本验证为 2 笔转账，转入和转出各 1 CTT，净额为 0。
+- 单文件页面位于 web/chainmonth-standalone.html，下载后直接打开，导入 chainmonth-live-report.json。
+- 源链历史重组核对尚未实现。

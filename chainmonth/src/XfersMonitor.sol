@@ -8,7 +8,7 @@ import {XfersCallback} from "./XfersCallback.sol";
 contract XfersMonitor is AbstractReactive {
     // Ethereum Sepolia
     uint256 public constant ORIGIN_CHAIN_ID = 11155111;
-    uint64 public constant CALLBACK_GAS_LIMIT = 1_000_000;
+    uint64 public constant CALLBACK_GAS_LIMIT = 3_000_000;
     uint256 private constant TRANSFER_TOPIC_0 = uint256(keccak256("Transfer(address,address,uint256)"));
 
     address public immutable OWNER;

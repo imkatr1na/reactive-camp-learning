@@ -261,6 +261,7 @@ contract ChainMonthTest is Test {
         assertEq(request.chainId, SEPOLIA);
         assertEq(request.recipient, address(callback));
         assertEq(request.gasLimit, monitor.CALLBACK_GAS_LIMIT());
-        return proxy.deliver(request.recipient, reactive, request.payload);
+        // Reserve a conservative proxy overhead in this test.
+        return proxy.deliver{gas: uint256(request.gasLimit) - 300_000}(request.recipient, reactive, request.payload);
     }
 }
