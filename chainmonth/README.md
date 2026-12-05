@@ -4,13 +4,14 @@ ChainMonth 是基于 Reactive Builder Camp 的 ERC-20 钱包记账原型。它�
 
 ## 本地验证
 
-从学习仓库根目录运行以下命令。合约测试使用本地模拟系统和回调代理。
+需要已安装 Foundry、Python 3 和 Node.js。从学习仓库根目录运行以下命令。合约测试使用本地模拟系统和回调代理。
 
 ```bash
 git submodule update --init --recursive
 cd chainmonth
 forge test
-python3 -B -m unittest discover -s test -p test_chainmonth_report.py -v
+python3 -B -m unittest discover -s test -p 'test_chainmonth_*.py' -v
+node --test test/chainmonth_web.test.cjs
 ```
 
 ## 查看离线月报
@@ -54,3 +55,33 @@ python3 script/chainmonth_report.py test/fixtures/chainmonth_month_end.json --ti
 配置预算的行会增加 `budgetRaw`、`remainingBudgetRaw`、`overBudgetRaw` 和 `budgetStatus`。状态为 `within_budget`、`at_limit` 或 `exceeded`。预算按当月总转出金额计算，转入金额单独统计。剩余额度最低为零，超额金额另列。预算为零时，发生支出即超额。设置了预算但没有交易的月份也会显示。
 
 示例中第一种代币在 2026 年 12 月支出 9、预算 8，因此超额 1。第二种代币预算 5、支出 0，剩余额度为 5。提醒根据已记录的转账生成。
+
+## 页面运行与演示
+
+以下命令在项目目录 `chainmonth/` 中执行。如果使用已有 Camp Codespace，项目目录为 `/workspaces/codespaces-blank/reactive-builder-camp/starter`。
+
+1. 启动月度账本页面。保留这个终端运行服务器。
+
+   ```bash
+   python3 -m http.server 8080 --directory web
+   ```
+
+   在本机打开 http://localhost:8080/。在 Codespaces 中打开“端口”面板，找到 8080，点击“在浏览器中打开”。预览链接依赖 Codespace 和服务器持续运行。
+
+2. 在另一个终端进入同一个项目目录，生成包含预算的示例月报。
+
+   ```bash
+   python3 script/chainmonth_report.py test/fixtures/chainmonth_month_end.json --timezone Asia/Shanghai --budgets test/fixtures/chainmonth_budgets.json > chainmonth-demo.json
+   ```
+
+3. 在页面点击“导入月报 JSON”，选择 `chainmonth-demo.json`。使用 Codespaces 时，先在文件列表中找到这个文件，右键选择 Download，将文件下载到本机。
+
+4. 切到 2026 年 12 月。地址末尾为 `1000` 的代币显示转出 9、预算 8、超额 1。地址末尾为 `2000` 的代币显示转入 4、支出 0、剩余额度 5。切到 11 月可看到第一种代币转入 25。
+
+页面初始显示随附示例，导入后显示所选文件名和月报时区。金额以代币最小单位显示，使用整数精度处理。导入文件在当前浏览器中读取。
+
+## 当前验证范围
+
+已通过 20 项合约测试、13 项导出及月报相关测试和 4 项页面数据测试。页面月份切换、月报文件导入和预算提示已完成本地演示验收。
+
+真实链上读取和跨链回调的完整验证仍待进行。源链历史重组核对尚未实现。
